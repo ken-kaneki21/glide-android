@@ -2706,6 +2706,14 @@ private fun LibraryPage(context: Context, onDetailChanged: (Boolean) -> Unit) {
                 confirmButton = { TextButton(onClick = { showHealth = false }) { Text("Done") } }
             )
         }
+        var showDownload by rememberSaveable { mutableStateOf(false) }
+        if (focus == null && collectionMode == null) {
+            Text("download music", style = Zune.style(18.sp, FontWeight.Normal, Zune.magenta),
+                modifier = Modifier.clickable { showDownload = true }.padding(vertical = 8.dp))
+        }
+        if (showDownload) GlideMusicDownload(onClose = { showDownload = false }, onSaved = {
+            cachedMusicIndex = null; cachedGenresLoaded = false; reloadTick++
+        })
         var showFixer by remember { mutableStateOf(false) }
         if (showFixer) GlideLibraryFixerSheet(context, onClose = { showFixer = false }, onChanged = {
             cachedMusicIndex = null; cachedGenresLoaded = false; reloadTick++

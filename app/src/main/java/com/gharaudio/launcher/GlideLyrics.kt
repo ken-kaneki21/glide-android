@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -295,9 +296,19 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
     }
     val (li, wi) = rememberLyricCursor(player, lyrics).value
     val state = rememberLazyListState()
-    LaunchedEffect(li) { if (li >= 2) state.animateScrollToItem(li - 1) else if (li >= 0) state.animateScrollToItem(0) }
+    var follow by remember(player.artist, player.title) { mutableStateOf(true) }
+    LaunchedEffect(state) {
+        state.interactionSource.interactions.collect { if (it is DragInteraction.Start) follow = false }
+    }
+    LaunchedEffect(li, follow) {
+        if (follow && li >= 0) state.scrollToItem(li.coerceAtLeast(0))
+    }
     val context = LocalContext.current
     val offset = GlideLyrics.timing(context, player.artist, player.title)
+    Column {
+    if (lyrics.synced && !follow) {
+        androidx.compose.material3.TextButton(onClick = { follow = true }) { Text("Follow current line") }
+    }
     LazyColumn(state = state, contentPadding = PaddingValues(bottom = 120.dp)) {
         if (lyrics.synced) item {
             androidx.compose.foundation.layout.Row {
@@ -320,5 +331,6 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
                 })
         }
         item { Text("lyrics: ${lyrics.source}", style = Zune.style(12.sp, FontWeight.Normal, Zune.grey), modifier = Modifier.padding(top = 16.dp)) }
+    }
     }
 }
