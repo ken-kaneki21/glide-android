@@ -1,0 +1,14 @@
+# Glide device acceptance
+
+Run this after an Android emulator is provisioned or the owner authorizes moving to the phone phase. Keep separate records for the LG G6 and the second Android device.
+
+| Area | Checks and evidence |
+|---|---|
+| Install and recovery | Record model, chipset, Android build, ABI, free space, installed package/version and signer. Verify the privately signed candidate. Preserve the installed APK and app export before in-place upgrade. A rollback build must have the same signer and a greater unused version code. |
+| Catalog | Check that Jamendo client ID, registry and direct-link inputs are discoverable and usable. Load two authorized registry sources, switch provider, search, change query, select a result and inspect its licence. Test empty results, invalid registry, revoked approval, no connection, timeout, wrong-ID response and transfer cancellation. Live-test Jamendo using a valid client ID and an explicitly downloadable fixture. |
+| Native downloads | Android 9 folder picker and Android 10+ pending MediaStore path. Check that a rejected folder leaves no file, denied/empty/truncated transfers do not enter the library, and validated tracks appear after indexing. Compare source/save checksum for a fixed audio fixture, inspect embedded tags, then reboot or disable network and play. Check repeated downloads, cancellation and available-space failures. |
+| Lyrics and player | Exercise plain LRC and enhanced LRC, online-when-enabled and cached lyrics, latency after seek, negative timing offset, manual scroll and follow, source label, previous/next boundaries, audio focus, headset controls, queue, shuffle/repeat, play/pause, albums and local artwork. |
+| Whole-app regressions | Walk every visible control in the current build across Home, Library, Now Playing, Apps, Settings, accessibility/notification integration, accessory previews, widgets/ambient modes and any configured secondary screens. Use test copies for playlists, images, speech packs, keyboard data, shortcuts and photos. Exercise photo edit/cancel/export, model import/remove/cancel, English and Hindi offline, storage/permission changes and restoration. |
+| Layout and performance | Dark/light appearance, portrait/landscape where supported, largest practical font and display sizes, screen reader labels/focus and touch targets. With fixed library/track, test cold and warm launch, panorama navigation, scrolling, lyric changes and download while playing. Capture frame times and jank, peak process memory, cold/warm timings, temperature and battery state in at least three repetitions. Keep workstation and device measurements separate. |
+
+Log each control as passed, failed or not run with steps, build, hardware and evidence. Treat applicable regressions as blockers to the stable release.

@@ -15,8 +15,8 @@ android {
         applicationId = "com.gharaudio.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 11012
-        versionName = "1.13.1-music-preview"
+        versionCode = 11013
+        versionName = "1.13.2-catalog-preview"
         ndk { abiFilters += listOf("arm64-v8a") } // Verified LG G6 ABI; no NDK build is required.
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -1,6 +1,6 @@
 # Glide - personal Android source
 
-Glide is a typography-led launcher and media interface built to give an LG G6 a second life. The 1.13.1 private preview adds direct HTTPS music downloads in Library and a follow control in full-screen lyrics. It also includes separate offline English and Hindi speech packs. [Music, research and verification](docs/MUSIC_DOWNLOADS.md) · [Speech evaluation](docs/speech-11011/REPORT.md)
+Glide is a typography-led Android launcher and media interface. The 1.13.2 private preview searches Jamendo or a configured registry, resolves downloadable tracks and saves files to the existing music library. Direct-link downloads and follow controls for synchronized lyrics remain available. [Catalog and setup](docs/MUSIC_SOURCE_CATALOG.md) · [Device acceptance](docs/PHONE_ACCEPTANCE.md)
 
 ## Implemented
 

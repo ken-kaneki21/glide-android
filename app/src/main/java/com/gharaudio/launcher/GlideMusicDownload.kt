@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import java.io.File
@@ -100,7 +101,43 @@ internal fun GlideMusicDownload(onClose: () -> Unit, onSaved: () -> Unit) {
     var status by remember { mutableStateOf("") }
     var job by remember { mutableStateOf<Job?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val busy = job?.isActive == true
+    var mode by rememberSaveable { mutableStateOf("Jamendo") }
+    var clientId by remember { mutableStateOf("") }
+    var registryUrl by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var sources by remember { mutableStateOf(emptyList<CatalogSource>()) }
+    var source by remember { mutableStateOf<CatalogSource?>(null) }
+    var tracks by remember { mutableStateOf(emptyList<CatalogTrack>()) }
+    var selected by remember { mutableStateOf<CatalogTrack?>(null) }
+    var searching by remember { mutableStateOf(false) }
+    val busy = job != null || searching
+    fun lookup(loadRegistry: Boolean) {
+        searching = true
+        status = if (loadRegistry) "Loading sources…" else "Searching…"
+        selected = null
+        tracks = emptyList()
+        scope.launch {
+            try {
+                if (loadRegistry) {
+                    sources = emptyList()
+                    source = null
+                    sources = withContext(Dispatchers.IO) {
+                        val address = MusicTransfer.address(registryUrl)
+                        GlideMusicCatalog.registry(address, GlideMusicCatalog.json(address))
+                    }
+                    source = sources.firstOrNull()
+                    status = ""
+                } else {
+                    tracks = withContext(Dispatchers.IO) { GlideMusicCatalog.search(query.trim(), clientId, source) }
+                    status = if (tracks.isEmpty()) "No downloadable tracks found." else ""
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                status = "Could not load results. Check the source, credentials and connection."
+            } finally { searching = false }
+        }
+    }
     fun start(tree: Uri?) {
         if (busy) return
         job = scope.launch {
@@ -114,13 +151,16 @@ internal fun GlideMusicDownload(onClose: () -> Unit, onSaved: () -> Unit) {
                     // The mutex excludes live transfers. A killed process may have left its cache file here.
                     val file = File(staging, "current.part")
                     try {
-                        fetchAudio(link, file) { active.ensureActive() }
+                        val url = if (mode == "Direct link") link else
+                            GlideMusicCatalog.resolve(requireNotNull(selected), clientId, source)
+                        fetchAudio(url, file) { active.ensureActive() }
                         active.ensureActive()
                         storeTrack(context, file, title, tree) { active.ensureActive() }
                     } finally { file.delete() }
                 }
                 status = "Saved to Music. Glide will pick it up when Android indexes it."
-                link = ""
+                if (mode == "Direct link") link = ""
+                selected = null
                 onSaved()
             } catch (e: CancellationException) {
                 status = "Download cancelled."
@@ -144,16 +184,55 @@ internal fun GlideMusicDownload(onClose: () -> Unit, onSaved: () -> Unit) {
     }
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Download music") },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text("Paste a direct audio link from your server or a publisher offering downloads. Keep this window open. Maximum 128 MiB.")
-            OutlinedTextField(link, { link = it }, enabled = !busy && !picking, singleLine = true, label = { Text("HTTPS audio link") })
+            for (option in listOf("Jamendo", "Source registry", "Direct link")) {
+                TextButton(enabled = !busy && !picking && mode != option, onClick = {
+                    mode = option
+                    source = null
+                    sources = emptyList()
+                    tracks = emptyList()
+                    selected = null
+                    status = ""
+                }) { Text(option) }
+            }
+            if (mode == "Direct link") {
+                OutlinedTextField(link, { link = it }, enabled = !busy && !picking, singleLine = true, label = { Text("HTTPS audio link") })
+            } else {
+                if (mode == "Jamendo") {
+                    OutlinedTextField(clientId, { clientId = it; selected = null; tracks = emptyList() },
+                        enabled = !busy && !picking, singleLine = true, label = { Text("Jamendo API client ID") },
+                        visualTransformation = PasswordVisualTransformation())
+                } else {
+                    OutlinedTextField(registryUrl, { registryUrl = it; sources = emptyList(); source = null; selected = null; tracks = emptyList() },
+                        enabled = !busy && !picking, singleLine = true, label = { Text("HTTPS Glide registry URL") })
+                    TextButton(enabled = !busy && !picking && registryUrl.isNotBlank(), onClick = { lookup(true) }) { Text("Load sources") }
+                    sources.forEach { item ->
+                        TextButton(enabled = !busy && !picking && source != item, onClick = {
+                            source = item; selected = null; tracks = emptyList()
+                        }) { Text(if (source == item) "Selected · ${item.name}" else item.name) }
+                    }
+                }
+                OutlinedTextField(query, { query = it.take(160) }, enabled = !busy && !picking, singleLine = true, label = { Text("Track or artist") })
+                TextButton(enabled = !busy && !picking && query.isNotBlank() &&
+                    (if (mode == "Jamendo") clientId.isNotBlank() else source != null), onClick = { lookup(false) }) { Text("Search") }
+                tracks.forEach { track ->
+                    TextButton(enabled = !busy && !picking && selected != track, onClick = {
+                        selected = track
+                        title = listOf(track.artist, track.title).filter(String::isNotBlank).joinToString(" - ")
+                    }) { Text("${track.title} · ${track.artist}") }
+                }
+                selected?.let { Text("Selected · ${it.title}\nLicence · ${it.license}") }
+            }
             OutlinedTextField(title, { title = it }, enabled = !busy && !picking, singleLine = true, label = { Text("File name") })
             if (Build.VERSION.SDK_INT < 29) Text("Choose the Music folder on internal shared storage when prompted.")
             if (status.isNotBlank()) Text(status)
         } },
-        confirmButton = { TextButton(enabled = !busy && !picking && title.isNotBlank() && link.isNotBlank(), onClick = {
-            if (runCatching { MusicTransfer.address(link) }.isFailure) status = "Enter a direct HTTPS audio link."
+        confirmButton = { TextButton(enabled = !busy && !picking && title.isNotBlank() &&
+            (if (mode == "Direct link") link.isNotBlank() else selected != null), onClick = {
+            if (mode == "Direct link" && runCatching { MusicTransfer.address(link) }.isFailure) status = "Enter a direct HTTPS audio link."
             else if (Build.VERSION.SDK_INT >= 29) start(null)
             else { picking = true; picker.launch(null) }
         }) { Text("Download") } },
-        dismissButton = { TextButton(onClick = { if (busy) job?.cancel() else onClose() }) { Text(if (busy) "Cancel download" else "Close") } })
+        dismissButton = { TextButton(enabled = !picking, onClick = { if (job != null) job?.cancel() else onClose() }) {
+            Text(if (job != null) "Cancel download" else "Close")
+        } })
 }
