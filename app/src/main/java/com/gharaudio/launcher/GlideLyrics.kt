@@ -297,7 +297,7 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
     val (li, wi) = rememberLyricCursor(player, lyrics).value
     val state = rememberLazyListState()
     var follow by remember(player.artist, player.title) { mutableStateOf(true) }
-    LaunchedEffect(state) {
+    LaunchedEffect(state, player.artist, player.title) {
         state.interactionSource.interactions.collect { if (it is DragInteraction.Start) follow = false }
     }
     LaunchedEffect(li, follow) {

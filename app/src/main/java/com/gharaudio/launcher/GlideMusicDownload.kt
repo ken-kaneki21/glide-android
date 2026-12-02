@@ -26,6 +26,12 @@ import java.util.UUID
 
 private val downloadLock = Mutex()
 
+private fun localMusicFolder(folder: Uri): Boolean {
+    if (folder.authority != "com.android.externalstorage.documents" || !DocumentsContract.isTreeUri(folder)) return false
+    val id = DocumentsContract.getTreeDocumentId(folder)
+    return id == "primary:Music" || id.startsWith("primary:Music/")
+}
+
 private val audioTypes = mapOf("audio/mpeg" to "mp3", "audio/flac" to "flac", "audio/x-flac" to "flac",
     "audio/mp4" to "m4a", "audio/x-wav" to "wav", "audio/wav" to "wav", "audio/ogg" to "ogg",
     "application/ogg" to "ogg", "audio/aac" to "aac")
@@ -58,8 +64,6 @@ private fun storeTrack(context: Context, file: File, title: String, tree: Uri?, 
     } else {
         val folder = requireNotNull(tree)
         val id = DocumentsContract.getTreeDocumentId(folder)
-        require(folder.authority == "com.android.externalstorage.documents" &&
-            (id == "primary:Music" || id.startsWith("primary:Music/"))) { "Choose Music or one of its folders on internal shared storage." }
         val parent = DocumentsContract.buildDocumentUriUsingTree(folder, id)
         DocumentsContract.createDocument(resolver, parent, "application/octet-stream", ".glide-${UUID.randomUUID()}.part")
     } ?: error("Could not create a music file.")
@@ -133,7 +137,10 @@ internal fun GlideMusicDownload(onClose: () -> Unit, onSaved: () -> Unit) {
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         picking = false
-        if (tree != null) start(tree)
+        if (tree != null) {
+            if (localMusicFolder(tree)) start(tree)
+            else status = "Choose Music or one of its folders on internal shared storage."
+        }
     }
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("Download music") },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) {
