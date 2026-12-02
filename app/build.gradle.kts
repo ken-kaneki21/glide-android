@@ -15,8 +15,8 @@ android {
         applicationId = "com.gharaudio.launcher"
         minSdk = 28
         targetSdk = 37
-        versionCode = 11009
-        versionName = "1.12.1-transcription-preview"
+        versionCode = 11011
+        versionName = "1.13.0-speech-preview"
         ndk { abiFilters += listOf("arm64-v8a") } // Verified LG G6 ABI; no NDK build is required.
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -45,6 +45,8 @@ val speechInputs = providers.gradleProperty("glideSpeechInputs").orNull
     ?: error("Set -PglideSpeechInputs to the verified local Vosk/JNA AAR directory; weights are imported separately.")
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     systemProperty("glideSpeechModelFixture", file("$speechInputs/vosk-model-small-en-us-0.15.zip").absolutePath)
+    systemProperty("glideHindiModelFixture", providers.gradleProperty("glideHindiModelFixture")
+        .getOrElse(file("$speechInputs/vosk-model-small-hi-0.22.zip").absolutePath))
 }
 fun verifiedSpeechAar(name: String, expected: String): File {
     val artifact = file("$speechInputs/$name")

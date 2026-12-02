@@ -1723,7 +1723,7 @@ private fun GharSettings(
         ZuneSettingsAction("enhance photo", "lift shadows and save a local copy") { enhancePhoto = true }
         if (enhancePhoto) GlidePhotoEnhance(onClose = { enhancePhoto = false })
         var offlineSpeech by remember { mutableStateOf(false) }
-        ZuneSettingsAction("offline transcription", "English WAV clips, processed on this phone") { offlineSpeech = true }
+        ZuneSettingsAction("offline transcription", "Local WAV clips and speech language packs") { offlineSpeech = true }
         if (offlineSpeech) GlideOfflineSpeech(onClose = { offlineSpeech = false })
         ZuneSettingsAction("copy diagnostics", "copy app, device and audio output details") {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
