@@ -1,0 +1,52 @@
+{
+  "version": "1.13.1-music-preview",
+  "versionCode": 11012,
+  "release_source": "4302f4defd0e87905d8a20e55b87b71ba6b77761",
+  "sha256": "6593599efbf90b360dc486c71012bf6328b752e7f645d5b86ca5dbdc45f88763",
+  "apk_bytes": 19827862,
+  "certificate": "5160cafdbacc6a5e01f5010ef556d1765e6a751a1a8450eee021c856fab235a3",
+  "manifest": [
+    "package: name='com.gharaudio.launcher' versionCode='11012' versionName='1.13.1-music-preview' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+    "minSdkVersion:'28'",
+    "targetSdkVersion:'37'",
+    "native-code: 'arm64-v8a'"
+  ],
+  "libraries": [
+    "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "lib/arm64-v8a/libjnidispatch.so",
+    "lib/arm64-v8a/libvosk.so"
+  ],
+  "unit": {
+    "tests": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "gradle_tasks": [
+    "assembleRelease",
+    "lintDebug",
+    "testDebugUnitTest",
+    "assembleDebugAndroidTest"
+  ],
+  "lint": {
+    "counts": {
+      "Warning": 128,
+      "Hint": 2
+    },
+    "added": [],
+    "removed": []
+  },
+  "workstation_transfer": "PASS trusted loopback HTTPS redirect and byte-exact synthetic WAV: 32044 bytes; sha256=5aad0aaeafd1b87179b5c21962981ee33b626a1503eaa2206d0f51edcbee9adb",
+  "android_instrumentation": {
+    "compiled_tests": 10,
+    "executed": 0,
+    "reason": "No configured emulator image. Physical ADB excluded."
+  },
+  "limitations": [
+    "Android MediaStore and Android 9 picked-folder publication and indexing unexecuted.",
+    "Real-device audio validation, lyrics gestures, performance and playback coexistence unverified."
+  ],
+  "public_writes": false,
+  "device_changes": false,
+  "spending": false
+}

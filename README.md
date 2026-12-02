@@ -1,6 +1,6 @@
 # Glide - personal Android source
 
-A typography-led launcher and media interface built to give an LG G6 a second life. This branch contains **1.13.0-speech-preview / 11011**, a private candidate with separately installed English and Hindi speech packs. Both passed the fixed workstation speech gate. The previous 11009 release supplies the historical phone evidence. [Candidate results and compatibility](docs/speech-11011/REPORT.md)
+Glide is a typography-led launcher and media interface built to give an LG G6 a second life. The 1.13.1 private preview adds direct HTTPS music downloads in Library and a follow control in full-screen lyrics. It also includes separate offline English and Hindi speech packs. [Music, research and verification](docs/MUSIC_DOWNLOADS.md) · [Speech evaluation](docs/speech-11011/REPORT.md)
 
 ## Implemented
 

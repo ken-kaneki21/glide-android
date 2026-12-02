@@ -1,6 +1,8 @@
 # Glide release status
 
-The local **1.13.0-speech-preview / 11011** candidate passed the Android build and English/Hindi workstation speech checks. Android runtime verification remains open. [Current report](docs/speech-11011/REPORT.md)
+The 1.13.1-music-preview / 11012 private candidate adds native file downloads and lyrics browsing. [Music handoff](docs/MUSIC_DOWNLOADS.md)
+
+The prior **1.13.0-speech-preview / 11011** candidate passed the Android build and English/Hindi workstation speech checks. Android runtime verification remains open. [Current report](docs/speech-11011/REPORT.md)
 
 ## Previous 1.12.1 release
 
