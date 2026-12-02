@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 /*
  * K1 + K2: Glide Zune keyboard (Windows Phone style).
  * - One custom View drawn on a Canvas; it redraws only when touched (no animation loop).
- * - Flat dark keys, lowercase Zegoe letters, magenta press + letter preview, accents on hold,
+ * - Flat dark keys, lowercase Selawik letters, magenta press + letter preview, accents on hold,
  *   symbols pages, shift / caps lock, auto-capitals, double-space period, held backspace repeats.
  * - Suggestions from a bundled word list plus words you type, learned ON THE PHONE ONLY.
  *   Nothing is learned or suggested in password / no-suggestion fields. The keyboard never uses the network.
@@ -415,8 +415,8 @@ class GlideKeyboardService : InputMethodService() {
 @SuppressLint("ViewConstructor")
 private class GlideKeyboardView(private val ime: GlideKeyboardService) : View(ime) {
     private val d = resources.displayMetrics.density
-    private val font: Typeface = try { ResourcesCompat.getFont(ime, R.font.zegoe_regular) ?: Typeface.DEFAULT } catch (_: Exception) { Typeface.DEFAULT }
-    private val fontLight: Typeface = try { ResourcesCompat.getFont(ime, R.font.zegoe_light) ?: font } catch (_: Exception) { font }
+    private val font: Typeface = try { ResourcesCompat.getFont(ime, R.font.selawik_regular) ?: Typeface.DEFAULT } catch (_: Exception) { Typeface.DEFAULT }
+    private val fontLight: Typeface = try { ResourcesCompat.getFont(ime, R.font.selawik_light) ?: font } catch (_: Exception) { font }
 
     private val keyColor = 0xFF262626.toInt() // F3: Zune HD / WP7 key grey
     private val funcColor = 0xFF1A1A1A.toInt()

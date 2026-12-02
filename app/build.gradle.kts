@@ -84,11 +84,9 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
 
-// Restricted personal font binaries stay local and are never substituted automatically.
+// The GitHub build must exclude private fonts even when imported locally.
 tasks.named("preBuild").configure {
     doFirst {
-        val missing = listOf("zegoe_light.ttf", "zegoe_regular.ttf", "zegoe_semibold.ttf", "zegoe_bold.ttf")
-            .filterNot { layout.projectDirectory.file("src/main/res/font/$it").asFile.isFile }
-        check(missing.isEmpty()) { "Provide your own licensed local Zegoe fonts; see FONT_SETUP.md. Missing: $missing" }
+        check(fileTree("src").matching { include("**/zegoe_*.ttf") }.isEmpty) { "Remove private fonts from the GitHub build tree." }
     }
 }

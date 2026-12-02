@@ -1,6 +1,6 @@
 # Glide - personal Android source
 
-Glide is a typography-led Android launcher and media interface. The 1.13.2 private preview searches Jamendo or a configured registry, resolves downloadable tracks and saves files to the existing music library. Direct-link downloads and follow controls for synchronized lyrics remain available. [Catalog and setup](docs/MUSIC_SOURCE_CATALOG.md) · [Device acceptance](docs/PHONE_ACCEPTANCE.md)
+Glide is a typography-led Android launcher and media interface. The 1.13.2 GitHub preview searches Jamendo or a configured registry, resolves downloadable tracks and saves files to the existing music library. Direct-link downloads and follow controls for synchronized lyrics remain available. [Catalog and setup](docs/MUSIC_SOURCE_CATALOG.md) · [Device acceptance](docs/PHONE_ACCEPTANCE.md)
 
 ## Implemented
 
@@ -19,11 +19,11 @@ An isolated debug harness on the LG G6 recognized one licensed four-word fixture
 
 Photo toggle/export and repaired-pixel acceptance remain **UNVERIFIED** because bounded accessibility automation could not observe the required state. Real accessory coverage, natural-photo quality, active-playback coexistence and controlled performance gains also remain unverified. No further speed/RAM improvement is claimed. See [device verification](docs/DEVICE_VERIFICATION_11009.json) and [release status](RELEASE_STATUS.md).
 
-## Build and personal fonts
+## Build and GitHub fonts
 
 Minimum Android 9/API 28, compile/target API 37, ARM64, Gradle 9.6.0 and Android Gradle Plugin 9.5.1. Use the pinned local Vosk/JNA AARs described in [offline transcription](docs/OFFLINE_TRANSCRIPTION.md). Place both verified model ZIPs in the speech inputs directory for the integration unit tests. A separate Hindi ZIP path can be supplied with `-PglideHindiModelFixture`. The app imports models separately.
 
-The owner's Zegoe resource references are preserved. Restricted font binaries stay out of Git. Supply your own licensed local files per [FONT_SETUP.md](FONT_SETUP.md); the build checks for them and never silently substitutes another font. Public source is unsigned. Configure signing locally; a differently signed build cannot update the owner's installed app.
+The GitHub edition builds with the bundled Selawik fonts. See [FONT_SETUP.md](FONT_SETUP.md). Public release signing is performed outside Git. The private LG installation uses a different signing identity.
 
 Use the existing documented Gradle tasks with --no-configuration-cache, --add-opens=java.base/java.util=ALL-UNNAMED on the Gradle JVM, -Pkotlin.compiler.execution.strategy=in-process and -PglideSpeechInputs pointing to the verified local input directory: :app:testDebugUnitTest :app:lintDebug :app:assembleRelease.
 

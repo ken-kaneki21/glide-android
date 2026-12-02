@@ -846,7 +846,7 @@ private fun ZuneDeviceStatus(context: Context, modifier: Modifier = Modifier) {
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose { context.unregisterReceiver(receiver) }
     }
-    // v1.11k Zune HD / Windows Phone status: Zegoe clock and a flat white battery. Plugging in sweeps the fill up
+    // v1.11k Zune HD / Windows Phone status: Selawik clock and a flat white battery. Plugging in sweeps the fill up
     // from empty and pops a bolt into the middle of the cell (like Windows Phone); unplugging shrinks the bolt away.
     // Both are one-off 0.3-0.7 s animations; nothing runs while the state is steady.
     val sweep = remember { androidx.compose.animation.core.Animatable(1f) }
