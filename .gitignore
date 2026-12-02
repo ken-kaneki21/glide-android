@@ -45,3 +45,4 @@ app/src/main/res/font/zegoe_*.otf
 *.aar
 *.mdl
 speech-private/
+tools/speech_eval/__pycache__/

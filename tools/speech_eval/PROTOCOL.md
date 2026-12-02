@@ -1,0 +1,7 @@
+# Phone-free speech quality gate
+
+Frozen before decoding results. Per language, select the first eight distinct prompt IDs with duration at most 30 seconds in archive order from the pinned Google FLEURS test archive. The subset is a smoke benchmark. Retain clip identity and available speaker metadata. No speaker count is inferred from gender. Run one separate noise stress arm with deterministic white noise at 12 dB SNR. Code-switching and automatic identification are out of scope.
+
+Select the language explicitly. For each language, require 8 completed clean clips, corpus WER ≤ 0.50, corpus CER ≤ 0.25, and no empty or wrong-script outputs. English also requires an exact normalized match to the historical four-word PocketSphinx fixture. Report cold model load separately, processing time, real-time factor and process memory. Accuracy is not averaged across languages or noise conditions. The compact multilingual candidate must pass all three individually before replacing Vosk. Workstation results cannot qualify a phone. Pending Android runtime/emulator coverage blocks promotion and the second product feature.
+
+Normalize both sides with Unicode NFC, case fold, replace punctuation with spaces, collapse whitespace, and retain native-script combining marks and digits. CER counts Unicode code points excluding spaces. WER splits on whitespace. Count substitutions, insertions and deletions by minimum edit distance; sum before dividing by total reference length.

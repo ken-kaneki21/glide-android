@@ -1,4 +1,8 @@
-# Phone-only AI: current source status
+# Phone-only AI
+
+The 11011 candidate adds an independent Hindi pack. English and Hindi passed the workstation gate. The evaluated compact alternative failed Kannada. See the [language results](speech-11011/REPORT.md).
+
+## 11009 historical status
 
 Target: LG G6 H870DS / Android 9. No laptop inference server, cloud fallback or paid API.
 

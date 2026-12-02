@@ -1,17 +1,17 @@
 # Glide - personal Android source
 
-A typography-led launcher and media interface for the owner's LG G6. Public source is available; no public APK is supplied. The installed private companion is **1.12.1-transcription-preview / 11009**, with partial app verification. It is not a fully accepted stable release.
+A typography-led launcher and media interface built to give an LG G6 a second life. This branch contains **1.13.0-speech-preview / 11011**, a private candidate with separately installed English and Hindi speech packs. Both passed the fixed workstation speech gate. The previous 11009 release supplies the historical phone evidence. [Candidate results and compatibility](docs/speech-11011/REPORT.md)
 
 ## Implemented
 
 - Local music library, Now Playing, queue, playback controls, themes, wired/Bluetooth connection handling and an explicitly simulated connection-animation preview.
 - Deterministic single-photo enhancement and Original/Enhanced comparison, with save-copy output. Single-photo processing is limited to 2048 px; burst processing to 1600 px.
 - Bounded small-mark pixel repair on a copy up to 1024 px, using surrounding pixels. It is not neural inpainting or semantic object reconstruction. Device export/pixel acceptance remains unverified.
-- Offline English transcription through Vosk 0.3.75 and a separately imported, hash-pinned model. Inputs are PCM16 WAV files, mono/stereo, 8-48 kHz, up to 30 seconds and 8 MiB. No microphone recording, cloud inference, background listening or transcript telemetry is added.
+- Select English or Hindi in Settings → Offline transcription, import the matching verified ZIP and choose a local WAV. Each pack can be removed separately. The recognizer accepts mono/stereo PCM16 WAV at 8–48 kHz, up to 30 seconds and 8 MiB. Transcripts live only in the dialog. [Model downloads and evaluation](docs/speech-11011/REPORT.md)
 
 Question answering, neural enhancement, semantic object removal and image generation are not implemented. See [phone-only AI status](docs/PHONE_ONLY_AI.md).
 
-## Verification and limits
+## Historical verification of 11009
 
 The owner-host private companion passed 53 normal Gradle unit tests, zero failures/skips, release assembly and signing verification. Lint recorded zero errors, 127 warnings and two hints. Seven Android instrumentation methods compiled; they were not executed.
 
@@ -21,7 +21,7 @@ Photo toggle/export and repaired-pixel acceptance remain **UNVERIFIED** because 
 
 ## Build and personal fonts
 
-Android 9/API 28 minimum; compile/target SDK 37; Gradle 9.6.0 and Android Gradle Plugin 9.5.1. Use the pinned local Vosk/JNA AARs and model ZIP described in [offline transcription](docs/OFFLINE_TRANSCRIPTION.md). The model is required by integrity tests but is never bundled or downloaded automatically.
+Minimum Android 9/API 28, compile/target API 37, ARM64, Gradle 9.6.0 and Android Gradle Plugin 9.5.1. Use the pinned local Vosk/JNA AARs described in [offline transcription](docs/OFFLINE_TRANSCRIPTION.md). Place both verified model ZIPs in the speech inputs directory for the integration unit tests. A separate Hindi ZIP path can be supplied with `-PglideHindiModelFixture`. The app imports models separately.
 
 The owner's Zegoe resource references are preserved. Restricted font binaries stay out of Git. Supply your own licensed local files per [FONT_SETUP.md](FONT_SETUP.md); the build checks for them and never silently substitutes another font. Public source is unsigned. Configure signing locally; a differently signed build cannot update the owner's installed app.
 

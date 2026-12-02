@@ -1,0 +1,130 @@
+{
+  "source": "d28f1b2b01acbbc66eb93f1476383b64b270a46b",
+  "apk": "Glide-11011-speech-candidate.apk",
+  "apk_bytes": 19795074,
+  "sha256": "67acfb226bb8296cdd2eebda87124f06b4d03ec01737428ddbbf929674559091",
+  "certificate": "5160cafdbacc6a5e01f5010ef556d1765e6a751a1a8450eee021c856fab235a3",
+  "badging": [
+    "package: name='com.gharaudio.launcher' versionCode='11011' versionName='1.13.0-speech-preview' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'",
+    "minSdkVersion:'28'",
+    "targetSdkVersion:'37'",
+    "native-code: 'arm64-v8a'"
+  ],
+  "native_libraries": [
+    "lib/arm64-v8a/libandroidx.graphics.path.so",
+    "lib/arm64-v8a/libjnidispatch.so",
+    "lib/arm64-v8a/libvosk.so"
+  ],
+  "model_entries": [],
+  "unit": {
+    "tests": 60,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "suites": {
+    "TEST-com.gharaudio.launcher.ExampleUnitTest": {
+      "tests": 1,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideAccessoryPolicyTest": {
+      "tests": 5,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideChaptersTest": {
+      "tests": 3,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideFrameOffsetTest": {
+      "tests": 3,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlidePhotoPreviewTest": {
+      "tests": 3,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlidePhotoRepairBoundaryTest": {
+      "tests": 10,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlidePhotoRepairTest": {
+      "tests": 5,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlidePhotoSafetyTest": {
+      "tests": 4,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlidePhotoToneTest": {
+      "tests": 3,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideSpeechModelTest": {
+      "tests": 4,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideSpeechPackTest": {
+      "tests": 7,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    },
+    "TEST-com.gharaudio.launcher.GlideSpeechWaveTest": {
+      "tests": 12,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0
+    }
+  },
+  "tasks": "assembleRelease, assembleDebugAndroidTest, lintDebug and normal testDebugUnitTest passed offline",
+  "lint": {
+    "counts": {
+      "Warning": 128,
+      "Hint": 2
+    },
+    "added": [
+      [
+        "Warning",
+        "UsableSpace",
+        "Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data",
+        [
+          "app/src/main/java/com/gharaudio/launcher/GlideSpeechFiles.kt"
+        ]
+      ]
+    ],
+    "removed": []
+  },
+  "instrumentation": {
+    "compiled": 8,
+    "executed": 0,
+    "emulator": "No AVD; SDK/system-images absent",
+    "physical": "excluded by request"
+  },
+  "budget": {
+    "previous_reservation": 1610612736,
+    "previous_artifacts": 55301009,
+    "new_artifacts": 150598387,
+    "total": 1816512132,
+    "cap": 2147483648
+  }
+}

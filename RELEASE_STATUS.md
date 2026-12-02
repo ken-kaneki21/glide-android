@@ -1,4 +1,8 @@
-# Glide 1.12.1 release status
+# Glide release status
+
+The local **1.13.0-speech-preview / 11011** candidate passed the Android build and English/Hindi workstation speech checks. Android runtime verification remains open. [Current report](docs/speech-11011/REPORT.md)
+
+## Previous 1.12.1 release
 
 Verification date: 27 November 2026.
 

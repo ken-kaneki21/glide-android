@@ -1,4 +1,8 @@
-# Offline transcription private preview
+# Offline transcription
+
+For the current English/Hindi candidate, pack hashes, measured outcomes and limitations, see the [11011 evaluation](speech-11011/REPORT.md).
+
+## Original 11009 English preview
 
 Scope: one file-based English transcription feature. No microphone recording, background listening, cloud calls, audio-focus request, playback control, transcript persistence or telemetry is added.
 
