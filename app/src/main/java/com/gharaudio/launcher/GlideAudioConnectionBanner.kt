@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private fun audioOutputDescriptor(device: AudioDeviceInfo): AccessoryDescriptor? {
     val kind = when (device.type) {
@@ -70,6 +71,7 @@ internal fun GlideAudioConnectionBanner(modifier: Modifier = Modifier, motionEna
     var last by remember { mutableStateOf<Connection?>(null) }
     var sequence by remember { mutableLongStateOf(0L) }
     val audio = remember(context) { context.getSystemService(AudioManager::class.java) }
+    val resumeScope = rememberCoroutineScope()
     val profiles = remember(context) { context.getSharedPreferences("glide_audio_profiles", Context.MODE_PRIVATE) }
     fun show(id: Int, descriptor: AccessoryDescriptor, preview: Boolean) {
         val next = Connection(id, descriptor, preview, ++sequence)
@@ -159,6 +161,13 @@ internal fun GlideAudioConnectionBanner(modifier: Modifier = Modifier, motionEna
                 }
             }
             Row(Modifier.fillMaxWidth()) {
+                if (!shown.preview && GlideEngine.enabled(context)) {
+                    val title = remember(shown.token) { GlideEngine.savedTitle(context) }
+                    if (!title.isNullOrBlank()) TextButton(modifier = Modifier.weight(1f), onClick = {
+                        connection = null
+                        resumeScope.launch { GlideEngine.resumeSaved(context) }
+                    }) { Text("Resume $title", maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                }
                 if (!shown.preview) TextButton(modifier = Modifier.weight(1f), onClick = {
                     connection = null
                     launchApp(context, "com.pittvandewitt.wavelet")

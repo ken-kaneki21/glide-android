@@ -464,13 +464,14 @@ private fun GlideApp() {
     // No database query, bitmap decode or blocking metadata request on the UI thread.
     LaunchedEffect(context) {
         // v1.10e 0.8: no fixed 1.35 s wait; this runs after the first frame anyway and only on IO.
-        withContext(Dispatchers.IO) {
-            prefetchAppIcons(context, primaryApps + utilityApps)
-            prefetchZuneIcons(context, (primaryApps + utilityApps).map { it.pkg })
-        }
+
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
         if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
             withContext(Dispatchers.IO) { getOrLoadMusicIndex(context) }
+        }
+        withContext(Dispatchers.IO) {
+            prefetchAppIcons(context, primaryApps + utilityApps)
+            prefetchZuneIcons(context, (primaryApps + utilityApps).map { it.pkg })
         }
     }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1055,6 +1056,7 @@ private fun HomePage(
                 })
             }
         }
+        item { ZuneMenuLine("glide:dock", "desk dock", "landscape clock and music", onTap = { context.startActivity(Intent(context, GlideAmbientActivity::class.java).putExtra("glide_mode", "dock")) }) }
         item { Spacer(Modifier.height(18.dp)); GlideHomeQuickplay(context, onOpenLibrary = onLibrary) } // F4a: pins + new
         item { Spacer(Modifier.height(10.dp)) }
         item { ZuneMenuLine("glide:library", "library", "browse local tracks", onTap = onLibrary) }
@@ -1719,9 +1721,23 @@ private fun GharSettings(
         ZuneToggle("zune lock screen", "a zune hd curtain when the screen turns on; your pin / pattern (if any) still follows", zuneLock) {
             zuneLock = it; prefs.edit().putBoolean("zune_lock", it).apply()
         }
+        var pageCamera by remember { mutableStateOf(false) }
+        ZuneSettingsAction("capture a page", "check light and detail before capture") { pageCamera = true }
+        if (pageCamera) PageCameraDialog { pageCamera = false }
         var enhancePhoto by remember { mutableStateOf(false) }
         ZuneSettingsAction("enhance photo", "lift shadows and save a local copy") { enhancePhoto = true }
         if (enhancePhoto) GlidePhotoEnhance(onClose = { enhancePhoto = false })
+        var reader by remember { mutableStateOf(false) }
+        ZuneSettingsAction("read printed text", "extract lines from a saved image") { reader=true }
+        if(reader) TextReader { reader=false }
+        var fileTool by remember { mutableStateOf<FileTool?>(null) }
+        ZuneSettingsAction("search a manual", "find passages in a local document") { fileTool = FileTool.MANUAL }
+        ZuneSettingsAction("find a photo", "search selected images by object, colour or name") { fileTool = FileTool.PHOTOS }
+        ZuneSettingsAction("check duplicate audio", "compare selected files without editing your library") { fileTool = FileTool.AUDIO }
+        fileTool?.let { FileAnalysisDialog(it) { fileTool = null } }
+        var cleanVoice by remember { mutableStateOf(false) }
+        ZuneSettingsAction("clean voice clip", "reduce noise between spoken phrases") { cleanVoice = true }
+        if (cleanVoice) VoiceCleanupDialog { cleanVoice = false }
         var offlineSpeech by remember { mutableStateOf(false) }
         ZuneSettingsAction("offline transcription", "Local WAV clips and speech language packs") { offlineSpeech = true }
         if (offlineSpeech) GlideOfflineSpeech(onClose = { offlineSpeech = false })
@@ -1978,12 +1994,15 @@ internal fun getOrLoadMusicIndex(context: Context): MusicIndex =
 private var cachedGenresLoaded = false
 /** v1.11f2: your album titles for an artist, used to pick the right artist when several share a name.
  *  Blocking (may read MediaStore once); called only from the online-art IO path. */
-internal fun localAlbumsFor(context: Context, artist: String): List<String> =
-    getOrLoadMusicIndex(context).songs.asSequence()
-        .filter { OnlineArt.primaryArtist(it.artist).replace(Regex("[^\\p{L}\\p{N}]+"), "").equals(
-            OnlineArt.primaryArtist(artist).replace(Regex("[^\\p{L}\\p{N}]+"), ""), true) }
+private val artistPunctuation = Regex("[^\\p{L}\\p{N}]+")
+private fun artistKey(value:String) = OnlineArt.primaryArtist(value).replace(artistPunctuation, "")
+internal fun localAlbumsFor(context: Context, artist: String): List<String> {
+    val target = artistKey(artist)
+    return getOrLoadMusicIndex(context).songs.asSequence()
+        .filter { artistKey(it.artist).equals(target, true) }
         .map { it.album }.filter { it.isNotBlank() && !it.equals("unknown album", true) }
         .distinct().take(40).toList()
+}
 private val missingAlbumArt = java.util.Collections.synchronizedSet(mutableSetOf<Long>())
 // MediaStore can return the same album multiple times in a fast fling. Decode once.
 // Locks are per-album (never a global lock), held only on Dispatchers.IO.

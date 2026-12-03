@@ -1,5 +1,7 @@
 # Glide - personal Android source
 
+[Glide 1.14 offline tools and LG G6 verification](docs/OFFLINE_TOOLS_CANDIDATE.md)
+
 Glide is a typography-led Android launcher and media interface. The 1.13.2 GitHub preview searches Jamendo or a configured registry, resolves downloadable tracks and saves files to the existing music library. Direct-link downloads and follow controls for synchronized lyrics remain available. [Catalog and setup](docs/MUSIC_SOURCE_CATALOG.md) · [Device acceptance](docs/PHONE_ACCEPTANCE.md)
 
 ## Implemented

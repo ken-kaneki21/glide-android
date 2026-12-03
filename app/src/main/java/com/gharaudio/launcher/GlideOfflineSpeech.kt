@@ -24,14 +24,18 @@ import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
 
-private val speechMutex=Mutex()
-internal data class SpeechResult(val text:String,val seconds:Double,val loadMs:Long,val recognitionMs:Long)
+internal val speechMutex=Mutex()
+internal data class SpeechResult(val text:String,val seconds:Double,val loadMs:Long,val recognitionMs:Long,val words:List<SpeechWord>)
 internal suspend fun transcribeGlideWave(context:Context,uri:Uri,pack:SpeechPack = SpeechPack.ENGLISH):SpeechResult=withContext(Dispatchers.Default) {
     val job=currentCoroutineContext()
     val pcm=withContext(Dispatchers.IO){
         context.contentResolver.openInputStream(uri)?.use{readSpeechWave(it){job.ensureActive()}}
             ?:error("Could not open audio")
     }
+    recognizeSpeechPcm(context,pcm,pack)
+}
+internal suspend fun recognizeSpeechPcm(context:Context,pcm:SpeechPcm,pack:SpeechPack):SpeechResult=withContext(Dispatchers.Default) {
+    val job=currentCoroutineContext()
     val directory=pack.directory(context.filesDir)
     withContext(Dispatchers.IO){recoverSpeechPack(directory);validateSpeechModel(directory){job.ensureActive()}}
     val start=SystemClock.elapsedRealtime()
@@ -39,20 +43,35 @@ internal suspend fun transcribeGlideWave(context:Context,uri:Uri,pack:SpeechPack
         val loadMs=SystemClock.elapsedRealtime()-start
         job.ensureActive()
         Recognizer(model,16000f).use { recognizer ->
-            val text=mutableListOf<String>();val begin=SystemClock.elapsedRealtime()
+            recognizer.setWords(true)
+            val words = mutableListOf<SpeechWord>()
+            val text = mutableListOf<String>()
+            fun appendResult(json: String) {
+                val result = JSONObject(json)
+                result.optString("text").takeIf { it.isNotBlank() }?.let(text::add)
+                val rows = result.optJSONArray("result") ?: return
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONObject(i)
+                    val startSeconds = row.optDouble("start")
+                    if (startSeconds.isFinite() && startSeconds >= 0) {
+                        words.add(SpeechWord(row.getString("word"), (startSeconds * 1000).toInt()))
+                    }
+                }
+            }
+            val begin=SystemClock.elapsedRealtime()
             var offset=0
             while(offset<pcm.samples.size){
                 job.ensureActive()
                 val end=minOf(offset+4096,pcm.samples.size)
                 val block=pcm.samples.copyOfRange(offset,end)
                 if(recognizer.acceptWaveForm(block,block.size)) {
-                    JSONObject(recognizer.result).optString("text").takeIf{it.isNotBlank()}?.let(text::add)
+                    appendResult(recognizer.result)
                 }
                 offset=end
             }
             job.ensureActive()
-            JSONObject(recognizer.finalResult).optString("text").takeIf{it.isNotBlank()}?.let(text::add)
-            SpeechResult(text.joinToString(" "),pcm.seconds,loadMs,SystemClock.elapsedRealtime()-begin)
+            appendResult(recognizer.finalResult)
+            SpeechResult(text.joinToString(" "),pcm.seconds,loadMs,SystemClock.elapsedRealtime()-begin,words)
         }
     }
 }
@@ -64,6 +83,7 @@ internal fun GlideOfflineSpeech(onClose:()->Unit) {
     var pack by rememberSaveable { mutableStateOf(SpeechPack.ENGLISH) }
     var status by remember{mutableStateOf("")}
     var transcript by remember { mutableStateOf(SpeechTranscript()) }
+    var recording by remember { mutableStateOf<Pair<Uri,List<SpeechWord>>?>(null) }
     var busy by remember{mutableStateOf(false)}
     var pickerPending by rememberSaveable{mutableStateOf(false)}
     var work by remember{mutableStateOf<Job?>(null)}
@@ -113,6 +133,7 @@ internal fun GlideOfflineSpeech(onClose:()->Unit) {
             val result=transcribeGlideWave(context,uri,pack)
             currentCoroutineContext().ensureActive()
             transcript=transcript.accept(pack,result.text)
+            recording = uri to result.words
             status=if(result.text.isBlank())"No speech recognized."
                 else "${"%.1f".format(result.seconds)} s audio; model load ${result.loadMs} ms; recognition ${result.recognitionMs} ms."
         }
@@ -135,6 +156,7 @@ internal fun GlideOfflineSpeech(onClose:()->Unit) {
             if(transcript.text.isNotEmpty()) {
                 Text("Last transcript · ${transcript.pack.label}")
                 SelectionContainer{Text(transcript.text)}
+                recording?.let { (uri, words) -> key(uri, words) { RecordingSearch(uri, words, busy) } }
             }
             TextButton(enabled=!busy && !pickerPending,onClick={pickerPending=true;modelPicker.launch("application/zip")}){Text("Import verified model")}
             TextButton(enabled=modelReady && !busy && !pickerPending,onClick={pickerPending=true;audioPicker.launch("audio/*")}){Text("Choose WAV file")}

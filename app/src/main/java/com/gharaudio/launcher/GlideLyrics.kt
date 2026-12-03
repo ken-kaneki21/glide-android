@@ -306,6 +306,12 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
     val context = LocalContext.current
     val offset = GlideLyrics.timing(context, player.artist, player.title)
     Column {
+    var chooseTranslation by remember(player.title,player.artist){ mutableStateOf(false) }
+    var translatedLine by remember(player.title,player.artist){ mutableStateOf<String?>(null) }
+    translatedLine?.let { line -> TranslateLyric(line){translatedLine=null} }
+    androidx.compose.material3.TextButton(onClick={chooseTranslation=!chooseTranslation}){
+        Text(if(chooseTranslation) "Cancel line selection" else "Translate a Hindi line")
+    }
     if (lyrics.synced && !follow) {
         androidx.compose.material3.TextButton(onClick = { follow = true }) { Text("Follow current line") }
     }
@@ -326,8 +332,8 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
             } else buildAnnotatedString { append(line.text.ifBlank { "♪" }) }
             Text(text, style = Zune.style(if (i == li) 24.sp else 19.sp, if (i == li) Zune.Semilight else FontWeight.Light,
                 when { !lyrics.synced -> Zune.light; i == li -> Zune.white; i < li -> Zune.grey; else -> Zune.dim }),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable(enabled = lyrics.synced && line.startMs >= 0) {
-                    player.controller?.transportControls?.seekTo(line.startMs)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable(enabled = chooseTranslation || (lyrics.synced && line.startMs >= 0)) {
+                    if(chooseTranslation){translatedLine=line.text;chooseTranslation=false} else player.controller?.transportControls?.seekTo(line.startMs)
                 })
         }
         item { Text("lyrics: ${lyrics.source}", style = Zune.style(12.sp, FontWeight.Normal, Zune.grey), modifier = Modifier.padding(top = 16.dp)) }

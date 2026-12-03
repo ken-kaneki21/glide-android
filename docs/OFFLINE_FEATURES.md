@@ -1,5 +1,7 @@
 # Offline features for Glide
 
+[Current implementation, scope and test results for all twelve items](OFFLINE_TOOLS_CANDIDATE.md)
+
 Glide gives an LG G6 a second life as a music player and pocket audio tool. This design builds on version 11013. The seven proposals below describe future behavior. Each row identifies the first useful interaction and an observable test. Model support, quality and performance on Android 9 ARM64 need evidence for each feature.
 
 ## Seven new workflows

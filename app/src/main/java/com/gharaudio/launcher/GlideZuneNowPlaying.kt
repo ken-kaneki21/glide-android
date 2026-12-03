@@ -887,7 +887,10 @@ private fun ZuneLyricsPage(player: PlayerInfo, local: Song?) {
             runCatching { GlideLyrics.load(context, player.artist, player.title, player.album, player.duration, local) }.getOrNull()
         }
     }
-    ZuneLyricsFull(player, lyrics) { GlideLyrics.forget(context, player.artist, player.title); retry++ }
+    androidx.compose.foundation.layout.Column {
+        VoicePlayerControls(player, lyrics)
+        ZuneLyricsFull(player, lyrics) { GlideLyrics.forget(context, player.artist, player.title); retry++ }
+    }
 }
 
 @Composable
