@@ -45,3 +45,5 @@ Raw weights are only part of memory: image activations, input/output bitmaps, FF
 - https://developers.google.com/edge/litert/performance/gpu
 
 This is a ranked research result, not an implementation promise or a deployment claim. No new model framework, paid API, weight download or cloud service was added.
+
+[Offline feature designs and acceptance checks](OFFLINE_FEATURES.md)

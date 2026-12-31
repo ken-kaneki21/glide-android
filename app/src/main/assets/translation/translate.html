@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><title>Offline translation</title>
+<script>
+let worker, requests = new Map(), number = 0, initialized;
+let objectUrls = [];
+function url(bytes,type) {
+  const result = URL.createObjectURL(new Blob([bytes],{type}));
+  objectUrls.push(result);
+  return result;
+}
+async function read(name) {
+  const response = await fetch(name);
+  if(!response.ok) throw Error("Missing translation input");
+  return response.arrayBuffer();
+}
+function call(name,args) {
+  const id = ++number;
+  return new Promise((resolve,reject)=>{
+    requests.set(id,{resolve,reject});
+    worker.postMessage({id,name,args});
+  });
+}
+async function load() {
+  const decoder = new TextDecoder();
+  const wasm = url(await read("bergamot-translator-worker.wasm"),"application/wasm");
+  const glue = url(await read("bergamot-translator-worker.js"),"application/javascript");
+  const wrapper = decoder.decode(await read("translator-worker.js"))
+    .replace("new URL('./bergamot-translator-worker.wasm', self.location)",JSON.stringify(wasm))
+    .replace("self.importScripts('bergamot-translator-worker.js')","self.importScripts("+JSON.stringify(glue)+")");
+  worker = new Worker(url(wrapper,"application/javascript"));
+  worker.onerror = () => { for(const p of requests.values()) p.reject(Error("Translation worker unavailable")); requests.clear(); };
+  worker.onmessage = ({data}) => {
+    const p = requests.get(data.id);
+    if(!p) return;
+    requests.delete(data.id);
+    if(data.error) p.reject(Error(data.error.message)); else p.resolve(data.result);
+  };
+  await call("initialize",[{}]);
+  await call("loadTranslationModel",[{from:"hi",to:"en"},{
+    model:await read("model.hien.intgemm.alphas.bin"),shortlist:await read("lex.50.50.hien.s2t.bin"),
+    vocabs:[await read("vocab.hien.spm")]
+  }]);
+}
+async function startTranslation(text) {
+  window.answer = "";
+  try {
+    initialized = initialized || load();
+    await initialized;
+    const result = await call("translate",[{models:[{from:"hi",to:"en"}],texts:[{text,html:false,qualityScores:false}]}]);
+    window.answer = result[0].target.text || "No translation returned";
+  } catch(e) {
+    window.answer = "Local translation failed. Check the model files and WebView support.";
+    if(worker) worker.terminate();
+    initialized = null;
+  }
+}
+window.onpagehide = () => { if(worker) worker.terminate(); objectUrls.forEach(x=>URL.revokeObjectURL(x)); };
+</script>

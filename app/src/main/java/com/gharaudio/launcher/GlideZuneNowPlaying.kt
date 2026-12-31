@@ -70,13 +70,13 @@ import java.util.Locale
  * v1.11 Phase 1, step 1: Zune / Metro 2020 Now Playing.
  * Visual reference: Saurabh's "Metro 2020 series" screenshots (Madelena's MusicBee Zune skin).
  * Original Compose implementation; no files from the skin are used.
- * Public-source typography: OFL-licensed Selawik; personal-device Zegoe binaries excluded.
+ * GitHub edition typography uses the bundled Selawik family.
  */
 
 internal object Zune {
     val family = FontFamily(
         Font(R.font.selawik_light, FontWeight.Light),
-        Font(R.font.selawik_light, FontWeight(350)),
+        Font(R.font.selawik_semilight, FontWeight(350)),
         Font(R.font.selawik_regular, FontWeight.Normal),
         Font(R.font.selawik_semibold, FontWeight.SemiBold),
         Font(R.font.selawik_bold, FontWeight.Bold)
@@ -887,7 +887,10 @@ private fun ZuneLyricsPage(player: PlayerInfo, local: Song?) {
             runCatching { GlideLyrics.load(context, player.artist, player.title, player.album, player.duration, local) }.getOrNull()
         }
     }
-    ZuneLyricsFull(player, lyrics) { GlideLyrics.forget(context, player.artist, player.title); retry++ }
+    androidx.compose.foundation.layout.Column {
+        VoicePlayerControls(player, lyrics)
+        ZuneLyricsFull(player, lyrics) { GlideLyrics.forget(context, player.artist, player.title); retry++ }
+    }
 }
 
 @Composable

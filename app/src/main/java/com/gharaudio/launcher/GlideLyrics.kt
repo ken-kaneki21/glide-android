@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -295,9 +296,25 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
     }
     val (li, wi) = rememberLyricCursor(player, lyrics).value
     val state = rememberLazyListState()
-    LaunchedEffect(li) { if (li >= 2) state.animateScrollToItem(li - 1) else if (li >= 0) state.animateScrollToItem(0) }
+    var follow by remember(player.artist, player.title) { mutableStateOf(true) }
+    LaunchedEffect(state, player.artist, player.title) {
+        state.interactionSource.interactions.collect { if (it is DragInteraction.Start) follow = false }
+    }
+    LaunchedEffect(li, follow) {
+        if (follow && li >= 0) state.scrollToItem(li.coerceAtLeast(0))
+    }
     val context = LocalContext.current
     val offset = GlideLyrics.timing(context, player.artist, player.title)
+    Column {
+    var chooseTranslation by remember(player.title,player.artist){ mutableStateOf(false) }
+    var translatedLine by remember(player.title,player.artist){ mutableStateOf<String?>(null) }
+    translatedLine?.let { line -> TranslateLyric(line){translatedLine=null} }
+    androidx.compose.material3.TextButton(onClick={chooseTranslation=!chooseTranslation}){
+        Text(if(chooseTranslation) "Cancel line selection" else "Translate a Hindi line")
+    }
+    if (lyrics.synced && !follow) {
+        androidx.compose.material3.TextButton(onClick = { follow = true }) { Text("Follow current line") }
+    }
     LazyColumn(state = state, contentPadding = PaddingValues(bottom = 120.dp)) {
         if (lyrics.synced) item {
             androidx.compose.foundation.layout.Row {
@@ -315,10 +332,11 @@ internal fun ZuneLyricsFull(player: PlayerInfo, lyrics: Lyrics?, onRetry: () -> 
             } else buildAnnotatedString { append(line.text.ifBlank { "♪" }) }
             Text(text, style = Zune.style(if (i == li) 24.sp else 19.sp, if (i == li) Zune.Semilight else FontWeight.Light,
                 when { !lyrics.synced -> Zune.light; i == li -> Zune.white; i < li -> Zune.grey; else -> Zune.dim }),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable(enabled = lyrics.synced && line.startMs >= 0) {
-                    player.controller?.transportControls?.seekTo(line.startMs)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).clickable(enabled = chooseTranslation || (lyrics.synced && line.startMs >= 0)) {
+                    if(chooseTranslation){translatedLine=line.text;chooseTranslation=false} else player.controller?.transportControls?.seekTo(line.startMs)
                 })
         }
         item { Text("lyrics: ${lyrics.source}", style = Zune.style(12.sp, FontWeight.Normal, Zune.grey), modifier = Modifier.padding(top = 16.dp)) }
+    }
     }
 }

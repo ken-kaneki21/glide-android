@@ -24,7 +24,7 @@ import kotlin.concurrent.thread
 /*
  * K1 + K2: Glide Zune keyboard (Windows Phone style).
  * - One custom View drawn on a Canvas; it redraws only when touched (no animation loop).
- * - Flat dark keys, lowercase Zegoe letters, magenta press + letter preview, accents on hold,
+ * - Flat dark keys, lowercase Selawik letters, magenta press + letter preview, accents on hold,
  *   symbols pages, shift / caps lock, auto-capitals, double-space period, held backspace repeats.
  * - Suggestions from a bundled word list plus words you type, learned ON THE PHONE ONLY.
  *   Nothing is learned or suggested in password / no-suggestion fields. The keyboard never uses the network.

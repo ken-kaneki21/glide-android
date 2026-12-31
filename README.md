@@ -1,31 +1,86 @@
-# Glide for Android — public source preview
+# Glide
 
-A personal Android launcher and media interface with a typography-led Metro-inspired design, local media controls, an accessory connection card and deterministic photo enhancement/comparison.
+A typography-led launcher, music player and offline toolbox for Android, in the spirit of the Zune HD and Windows Phone. It was built to give an LG G6 a second life.
 
-This is a source preview, not a stable public APK. No neural image restoration, audio denoiser or local language model is included. The installed personal-device build remains separate and unchanged.
+**[Download the latest APK](https://github.com/ken-kaneki21/glide-android/releases)** · Android 9 or newer · arm64-v8a · preview quality
 
-## Existing 1.11 work
+## What it does
 
-- Generic Bluetooth A2DP and wired-output recognition, reconnect/duplicate handling, motion-aware connection illustrations and explicitly simulated preview. Connected output availability is not proof of the active music route.
-- Single-photo Original/Enhanced comparison with a bounded 768-pixel original preview and save-copy output up to 2048 pixels. Three-frame deterministic alignment/median stacking remains capped at 1600 pixels. This is not neural restoration.
-- Existing launcher, library, Now Playing, playlists, themes and optional network features remain in the source. No 20% responsiveness, battery-life or universal frame-rate improvement is claimed.
+Glide opens as six pages you swipe between: **live, now playing, home, library, apps and settings**. You can set it as your Home app or just open it as a player.
+
+### Music
+- **Player:** gapless playback, queue and play next, lock-screen controls, resume where you left off, speed, sleep timer (minutes, end of song or end of album), ReplayGain levelling, and an optional fade or an experimental overlapping crossfade. "Hi-res (pure)" sends float output with no effects.
+- **Library:** artists, albums, songs and genres, search, A–Z jump grid, album wall, favourites, quick list, playlists, saved queues, and pins on Home.
+- **Lyrics:** synced lyrics with word-by-word fill, from your own `.lrc` file or LRCLIB. Tap a line to jump to it.
+- **Sing:** lowers the centre-panned voice. Full vocal control needs a separated stem pack made on a computer.
+- **Mix:** smart DJ, similar songs from your own collection, listening recap, and backup of hearts, playlists and pins.
+- **Long recordings:** chapters from CUE sheets, bookmarks and long-form resume.
+- **Library care:** a fixer for messy names, a duplicate check and artwork download. Fixes are display-only; your audio files and their tags are never changed.
+- **Downloads:** Jamendo (with your own API client ID), a source registry you control, or a direct HTTPS audio link. Only download what you have the right to.
+- **Visualizer, screen saver, desk dock, charging dock and a music lock view.**
+
+### Phone
+- **Live:** new releases and news for artists you follow, sports, concerts and weather.
+- **Maps:** OpenStreetMap search, saved places, dropped pins and route directions.
+- **Glide keyboard:** swipe typing, autocorrect and suggestions. It learns on the phone and never uses the network.
+- **Zune-style volume panel, lock curtain and recent-apps switcher.** Each is optional.
+- **Headphones:** a connection banner with resume and remembered volume, plus your own clip per device.
+- **Look:** dark and light themes, Windows Phone accents, nine backgrounds, corner art and optional motion.
+
+### Offline tools (in Settings)
+- **Transcribe** an English or Hindi WAV clip up to 30 seconds, then search it and play from a match.
+- **Read printed text** from an image, and **search a manual** (text file, or English PDF up to 30 pages).
+- **Translate a Hindi lyric line** to English.
+- **Find a photo** among up to 100 selected images by object, colour, name or orientation.
+- **Clean a voice clip**, comparing original and cleaned before you save a copy.
+- **Capture a page** with light, glare and focus hints.
+- **Enhance a photo:** lift shadows, stack three frames, or repair a small mark, always on a copy.
+- **Voice controls:** hold to say play music, pause music, rewind ten seconds or repeat this line.
+
+Processing for these tools runs on the phone. Some need a model file, which you import once.
+
+## Install
+
+1. Download the APK from [Releases](https://github.com/ken-kaneki21/glide-android/releases) and open it on the phone. Allow installs from your browser or file manager if asked.
+2. Open Glide and allow music access. Everything else is optional and asked for when needed.
+
+If another build of Glide signed with a different key is installed, Android will refuse the update. Uninstalling that build deletes its data, so export a backup from **home → mix** first.
+
+## Model files for the offline tools
+
+The app checks each file's size and SHA-256 when you import it, so use these exact versions.
+
+| Tool | File to import | Where to get it |
+|---|---|---|
+| Transcription, voice controls | `vosk-model-small-en-us-0.15.zip` | [Vosk models](https://alphacephei.com/vosk/models) |
+| Hindi transcription | `vosk-model-small-hi-0.22.zip` | [Vosk models](https://alphacephei.com/vosk/models) |
+| Printed text, PDF search | `eng.traineddata` | [tessdata_fast 4.0.0](https://github.com/tesseract-ocr/tessdata_fast/raw/4.0.0/eng.traineddata) |
+| Find a photo by object | `mobilenet.tflite` | Extract `mobilenet_v1_1.0_224_quant.tflite` from [this archive](https://storage.googleapis.com/download.tensorflow.org/models/mobilenet_v1_2018_08_02/mobilenet_v1_1.0_224_quant.tgz) |
+| Hindi lyric translation | `model.hien.intgemm.alphas.bin`, `vocab.hien.spm`, `lex.50.50.hien.s2t.bin` | Hindi–English 1.0 files in Mozilla's Firefox translation models |
+
+## Known limits
+
+- The app is a preview made for one phone, the LG G6. Other phones are untested.
+- The published edition uses the free Selawik fonts, and that layout has not had a full visual check on a phone.
+- On the G6, the personal edition of 1.14.0 imported the English pack and read a test image. PDF search, translation, object search, voice commands and headphone reconnect still need a full check on a phone.
+- Speech recognition, translation and photo labels can be wrong.
+
+Details: [offline tools and test results](docs/OFFLINE_TOOLS_CANDIDATE.md) · [music sources](docs/MUSIC_SOURCE_CATALOG.md) · [transcription](docs/OFFLINE_TRANSCRIPTION.md)
+
+## Privacy
+
+There is no account, advertising or telemetry. Live, maps, artwork, lyrics and downloads contact outside services when used. See [PRIVACY.md](PRIVACY.md).
 
 ## Build
 
-Minimum Android API 28 (Android 9). The recorded environment uses Android Gradle Plugin 9.5.1, Gradle 9.6.0, compile/target SDK 37 and Android Studio JBR 25. See `gradle/libs.versions.toml` and the wrapper for exact pins. Configure your installed SDK through Android Studio or a local, untracked `local.properties` file.
+You need JDK 25 for the Gradle daemon, the Android SDK (platform 37) and two folders of pinned runtime files described in [offline transcription](docs/OFFLINE_TRANSCRIPTION.md) and [offline tools](docs/OFFLINE_TOOLS_CANDIDATE.md). Gradle checks each file's SHA-256.
 
-```powershell
-./gradlew.bat --no-configuration-cache '-Dorg.gradle.jvmargs=-Xmx2048m --add-opens=java.base/java.util=ALL-UNNAMED' '-Pkotlin.compiler.execution.strategy=in-process' :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+```
+./gradlew --no-configuration-cache -PglideSpeechInputs=<dir> -PglideToolInputs=<dir> :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 ```
 
-Use `--offline` only when required dependencies are cached. The release configuration is deliberately **unsigned**. Set up your own release signing locally; never commit keys or passwords. Do not install an unsigned artifact or assume a differently signed public build can update the existing personal-device installation. This repository does not generate or rotate signing keys.
+The release build is unsigned; sign it with your own key.
 
-## Licensing and privacy
+## Licence
 
-Public typography uses the already-bundled OFL-licensed Selawik fonts. Restricted Zegoe binaries and personal Git history are excluded from this clean snapshot. Original code is MIT; dictionary content is separately CC BY-SA 4.0. See `THIRD_PARTY_NOTICES.md`, `PRIVACY.md` and `SOURCE_PROVENANCE.json`.
-
-No owner photos, screenshots, APK backups, device dumps, credentials or application-only contact details are included. Optional network features have external providers and must not be described as offline. Review provider terms and supply your own keys where required.
-
-## Verification limits
-
-The private predecessor passed 22 host unit tests and an owner-controlled install. Those observations do not verify public-font layout or a separately signed public binary. See `BUILD_VERIFICATION.json` for this source preview's actual build checks when available. Known-model Bluetooth and the owner photo-comparison response remained untested in the predecessor's final record. Device instrumentation, cold-launch/library-ready timing and reliable controlled performance gains are unverified.
+Glide's own code is MIT. The keyboard word list is CC BY-SA 4.0, and fonts and libraries keep their own licences. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
