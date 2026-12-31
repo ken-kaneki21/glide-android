@@ -15,4 +15,3 @@ Source and license declaration: https://alphacephei.com/vosk/models
 The model is not bundled. The user imports the exact verified ZIP separately.
 
 No speech recordings, personal transcripts or model weights are included in the app source.
-This is a private preview. Public source publication does not authorize distribution of personal fonts or signing material.

@@ -7,6 +7,11 @@ Original Glide code is MIT. This does not relicense the following materials.
 | Selawik fonts | Microsoft, SIL Open Font License 1.1; reserved font name Selawik | `app/src/main/assets/licenses/Selawik-OFL.txt` |
 | Keyboard word-frequency content | Hermit Dave / FrequencyWords contributors; OpenSubtitles 2018 / OPUS source; CC BY-SA 4.0 | `app/src/main/assets/glide_words_NOTICE.txt` states sources, filtering changes and licence URI. Adapted word list remains CC BY-SA 4.0 |
 | FrequencyWords generator | MIT, copyright 2016 Hermit Dave | Generator code is not included as Glide app code. Content is not MIT |
+| Vosk 0.3.75 and JNA 5.18.1 | Apache 2.0 (JNA is dual licensed; Apache 2.0 is used here) | `app/src/main/assets/licenses/` |
+| Tesseract4Android 4.9.0, Tesseract | Apache 2.0 | `app/src/main/assets/third_party/offline_tools/` |
+| Leptonica (inside Tesseract4Android) | BSD 2-clause | `app/src/main/assets/third_party/offline_tools/` |
+| TensorFlow Lite 2.14.0 | Apache 2.0 | `app/src/main/assets/third_party/offline_tools/` |
+| Bergamot translator 0.4.9 | MPL 2.0; source at https://github.com/browsermt/bergamot-translator | `app/src/main/assets/third_party/offline_tools/` |
 | AndroidX, Media3, Compose, Kotlin, osmdroid and Gradle wrapper | Corresponding upstream licences, primarily Apache 2.0; preserve artifact-specific notices | `licenses/Apache-2.0.txt`; Gradle script headers and dependency artifacts retain original notices |
 
 Primary sources:

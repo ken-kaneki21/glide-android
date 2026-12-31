@@ -46,3 +46,7 @@ app/src/main/res/font/zegoe_*.otf
 *.mdl
 speech-private/
 tools/speech_eval/__pycache__/
+
+*.p12
+*.jks
+*.keystore
