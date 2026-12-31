@@ -1,6 +1,8 @@
-# Glide 1.14.0: offline tools
+# Glide 1.14.0
 
-A Zune-style launcher, music player and offline toolbox. For Android 9 or newer on arm64-v8a phones. This is a preview.
+A Zune-style launcher, music player and offline toolbox. For Android 9 or newer on arm64-v8a phones.
+
+**This is the final release.** Glide is open source under the MIT licence, so anyone can use it, change it and share it. The bundled fonts, keyboard word list and libraries keep their own licences, listed in [THIRD_PARTY_NOTICES.md](https://github.com/ken-kaneki21/glide-android/blob/main/THIRD_PARTY_NOTICES.md).
 
 ## New since 1.13.2
 
@@ -14,7 +16,7 @@ A Zune-style launcher, music player and offline toolbox. For Android 9 or newer 
 - **Search a recording** after transcribing it, and play from the match.
 - **Check duplicate audio**, a **desk dock** shortcut on Home, and **resume** from the headphone banner.
 
-Glide's player, library, synced lyrics, mixes, live page, maps, keyboard, volume panel and lock curtain are all included. The [README](https://github.com/ken-kaneki21/glide-android/blob/v1.14.0-github-preview/README.md) lists every feature and where to get the model files that some offline tools need.
+Glide's player, library, synced lyrics, mixes, live page, maps, keyboard, volume panel and lock curtain are all included. The [README](https://github.com/ken-kaneki21/glide-android/blob/main/README.md) lists every feature and where to get the model files that some offline tools need.
 
 ## Install
 
