@@ -2,7 +2,9 @@
 
 A typography-led launcher, music player and offline toolbox for Android, in the spirit of the Zune HD and Windows Phone. It was built to give an LG G6 a second life.
 
-**[Download the latest APK](https://github.com/ken-kaneki21/glide-android/releases)** · Android 9 or newer · arm64-v8a · preview quality
+**1.14.0 is the final release.** No more work is planned, and the code is open for anyone to use, change and share.
+
+**[Download the latest APK](https://github.com/ken-kaneki21/glide-android/releases)** · Android 9 or newer · arm64-v8a · free and open source
 
 ## What it does
 
@@ -60,7 +62,7 @@ The app checks each file's size and SHA-256 when you import it, so use these exa
 
 ## Known limits
 
-- The app is a preview made for one phone, the LG G6. Other phones are untested.
+- The app was made for one phone, the LG G6. Other phones are untested.
 - The published edition uses the free Selawik fonts, and that layout has not had a full visual check on a phone.
 - On the G6, the personal edition of 1.14.0 imported the English pack and read a test image. PDF search, translation, object search, voice commands and headphone reconnect still need a full check on a phone.
 - Speech recognition, translation and photo labels can be wrong.
@@ -79,8 +81,8 @@ You need JDK 25 for the Gradle daemon, the Android SDK (platform 37) and two fol
 ./gradlew --no-configuration-cache -PglideSpeechInputs=<dir> -PglideToolInputs=<dir> :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
 ```
 
-The release build is unsigned; sign it with your own key.
+The release build is unsigned; sign it with your own key. If you publish your own version, change `applicationId` in `app/build.gradle.kts` so it can be installed beside this one.
 
 ## Licence
 
-Glide's own code is MIT. The keyboard word list is CC BY-SA 4.0, and fonts and libraries keep their own licences. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Glide's own code is [MIT](LICENSE): use it, change it, share it or sell it, as long as you keep the copyright and licence notice. The keyboard word list is CC BY-SA 4.0, and fonts and libraries keep their own licences. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
